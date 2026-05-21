@@ -35,12 +35,8 @@ function LoadingScreen() {
 
 export function AdminPage() {
   useDocumentTitle("CampyTech Gist | Admin");
-  const {
-    checkingAccess,
-    hasAccess,
-    detectedIp,
-    whitelistEnabled,
-  } = useAdminAccess();
+  const { checkingAccess, hasAccess, detectedIp, whitelistEnabled } =
+    useAdminAccess();
   const {
     isLoggedIn,
     currentView,
@@ -231,7 +227,9 @@ export function AdminPage() {
                   canManageBlogs={canManageBlogs}
                   onCreate={openCreateView}
                   onRefresh={refreshDashboard}
-                  onOpenCategories={() => setCurrentView(ADMIN_VIEWS.CATEGORIES)}
+                  onOpenCategories={() =>
+                    setCurrentView(ADMIN_VIEWS.CATEGORIES)
+                  }
                 />
                 <StatsGrid stats={stats} />
                 <BlogsTable

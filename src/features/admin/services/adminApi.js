@@ -1,4 +1,3 @@
-import axios from "axios";
 import { apiClient } from "@/shared/utils/client";
 import { ADMIN_COLLECTION_LIMIT } from "../constants";
 import { normalizeAdminCollection } from "../utils/adminHelpers";
@@ -101,7 +100,10 @@ export async function getFinanceEntries(token) {
 }
 
 export async function getFinanceSummary(token) {
-  const response = await apiClient.get("/admin/finance/summary", withToken(token));
+  const response = await apiClient.get(
+    "/admin/finance/summary",
+    withToken(token),
+  );
   return response.data;
 }
 
@@ -114,7 +116,10 @@ export async function getFeedbackItems(token) {
 }
 
 export async function getFeedbackSummary(token) {
-  const response = await apiClient.get("/admin/feedback/summary", withToken(token));
+  const response = await apiClient.get(
+    "/admin/feedback/summary",
+    withToken(token),
+  );
   return response.data;
 }
 
@@ -153,7 +158,11 @@ export async function saveAdminCourse(token, payload, courseId) {
     return response.data;
   }
 
-  const response = await apiClient.post("/admin/courses", payload, withToken(token));
+  const response = await apiClient.post(
+    "/admin/courses",
+    payload,
+    withToken(token),
+  );
   return response.data;
 }
 
@@ -268,7 +277,11 @@ export async function saveAdminTag(token, payload, tagId) {
     return response.data;
   }
 
-  const response = await apiClient.post("/admin/tag", payload, withToken(token));
+  const response = await apiClient.post(
+    "/admin/tag",
+    payload,
+    withToken(token),
+  );
   return response.data;
 }
 
@@ -285,7 +298,7 @@ export function isAdminImageUploadConfigured() {
   return Boolean(import.meta.env.VITE_IMGBB_API_KEY);
 }
 
-export async function uploadAdminImage(file) {
+export async function uploadAdminImage(token, file) {
   const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
 
   if (!apiKey) {
@@ -297,16 +310,11 @@ export async function uploadAdminImage(file) {
   const formData = new FormData();
   formData.append("image", file);
 
-  const response = await axios.post(
-    `https://api.imgbb.com/1/upload?key=${apiKey}`,
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    },
-  );
-
+  // Use this sample image or upload your own via the Media Library
+  const response = await apiClient.post(`/admin/upload/image`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+    ...withToken(token),
+  });
   const imageUrl =
     response.data?.data?.url || response.data?.data?.display_url || "";
 

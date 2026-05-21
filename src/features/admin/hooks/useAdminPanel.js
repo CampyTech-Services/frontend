@@ -90,9 +90,13 @@ export function useAdminPanel() {
   const [categories, setCategories] = useState(createEmptyCollectionState);
   const [tags, setTags] = useState(createEmptyCollectionState);
   const [teamMembers, setTeamMembers] = useState(createEmptyCollectionState);
-  const [financeEntries, setFinanceEntries] = useState(createEmptyCollectionState);
+  const [financeEntries, setFinanceEntries] = useState(
+    createEmptyCollectionState,
+  );
   const [financeSummary, setFinanceSummary] = useState(null);
-  const [feedbackItems, setFeedbackItems] = useState(createEmptyCollectionState);
+  const [feedbackItems, setFeedbackItems] = useState(
+    createEmptyCollectionState,
+  );
   const [feedbackSummary, setFeedbackSummary] = useState(null);
   const [courses, setCourses] = useState(createEmptyCollectionState);
   const [editingBlog, setEditingBlog] = useState(null);
@@ -192,7 +196,10 @@ export function useAdminPanel() {
     }));
   }, [courseForm.title, editingCourse]);
 
-  async function loadDashboardData(tokenOverride = authToken, adminOverride = currentAdmin) {
+  async function loadDashboardData(
+    tokenOverride = authToken,
+    adminOverride = currentAdmin,
+  ) {
     if (!tokenOverride) {
       return;
     }
@@ -201,13 +208,14 @@ export function useAdminPanel() {
 
     try {
       const adminForPermissions = adminOverride;
-      const [blogData, categoryData, tagData, feedbackData, feedbackStats] = await Promise.all([
-        getAdminBlogs(tokenOverride),
-        getAdminCategories(tokenOverride),
-        getAdminTags(tokenOverride),
-        getFeedbackItems(tokenOverride),
-        getFeedbackSummary(tokenOverride),
-      ]);
+      const [blogData, categoryData, tagData, feedbackData, feedbackStats] =
+        await Promise.all([
+          getAdminBlogs(tokenOverride),
+          getAdminCategories(tokenOverride),
+          getAdminTags(tokenOverride),
+          getFeedbackItems(tokenOverride),
+          getFeedbackSummary(tokenOverride),
+        ]);
 
       setBlogs(blogData);
       setCategories(categoryData);
@@ -216,12 +224,13 @@ export function useAdminPanel() {
       setFeedbackSummary(feedbackStats);
 
       if (adminForPermissions?.role === "SUPER_ADMIN") {
-        const [teamData, financeData, summaryData, courseData] = await Promise.all([
-          getAdminUsers(tokenOverride),
-          getFinanceEntries(tokenOverride),
-          getFinanceSummary(tokenOverride),
-          getAdminCourses(tokenOverride),
-        ]);
+        const [teamData, financeData, summaryData, courseData] =
+          await Promise.all([
+            getAdminUsers(tokenOverride),
+            getFinanceEntries(tokenOverride),
+            getFinanceSummary(tokenOverride),
+            getAdminCourses(tokenOverride),
+          ]);
 
         setTeamMembers(teamData);
         setFinanceEntries(financeData);
@@ -357,7 +366,7 @@ export function useAdminPanel() {
     setSuccess("");
 
     try {
-      const imageUrl = await uploadAdminImage(file);
+      const imageUrl = await uploadAdminImage(authToken, file);
 
       setBlogForm((previousForm) => ({
         ...previousForm,
@@ -391,7 +400,7 @@ export function useAdminPanel() {
     setSuccess("");
 
     try {
-      const receiptUrl = await uploadAdminImage(file);
+      const receiptUrl = await uploadAdminImage(authToken, file);
       setFinanceForm((previousForm) => ({
         ...previousForm,
         receiptUrl,
@@ -633,7 +642,9 @@ export function useAdminPanel() {
     try {
       await createAdminUser(authToken, buildTeamPayload(teamForm));
       setTeamForm(EMPTY_TEAM_FORM);
-      setSuccess("Team member created. Approve the account before they can publish blogs.");
+      setSuccess(
+        "Team member created. Approve the account before they can publish blogs.",
+      );
       await loadDashboardData();
     } catch (teamError) {
       setError(getErrorMessage(teamError, "Failed to create team member."));
@@ -671,7 +682,11 @@ export function useAdminPanel() {
 
     try {
       await updateAdminUserVerification(authToken, adminId, isVerified);
-      setSuccess(isVerified ? "Team member approved for blogging." : "Blog approval removed.");
+      setSuccess(
+        isVerified
+          ? "Team member approved for blogging."
+          : "Blog approval removed.",
+      );
       await loadDashboardData();
     } catch (teamError) {
       setError(getErrorMessage(teamError, "Failed to update approval."));
@@ -689,7 +704,9 @@ export function useAdminPanel() {
 
     try {
       await updateAdminUserStatus(authToken, adminId, isActive);
-      setSuccess(isActive ? "Team member activated." : "Team member deactivated.");
+      setSuccess(
+        isActive ? "Team member activated." : "Team member deactivated.",
+      );
       await loadDashboardData();
     } catch (teamError) {
       setError(getErrorMessage(teamError, "Failed to update account status."));
@@ -716,7 +733,9 @@ export function useAdminPanel() {
       );
       setFinanceForm(EMPTY_FINANCE_FORM);
       setEditingFinanceEntry(null);
-      setSuccess(editingFinanceEntry ? "Finance entry updated." : "Finance entry saved.");
+      setSuccess(
+        editingFinanceEntry ? "Finance entry updated." : "Finance entry saved.",
+      );
       await loadDashboardData();
     } catch (financeError) {
       setError(getErrorMessage(financeError, "Failed to save finance entry."));
@@ -763,7 +782,9 @@ export function useAdminPanel() {
       setSuccess("Finance entry deleted.");
       await loadDashboardData();
     } catch (financeError) {
-      setError(getErrorMessage(financeError, "Failed to delete finance entry."));
+      setError(
+        getErrorMessage(financeError, "Failed to delete finance entry."),
+      );
     }
   }
 
@@ -794,7 +815,9 @@ export function useAdminPanel() {
       );
       await loadDashboardData();
     } catch (importError) {
-      setError(getErrorMessage(importError, "Failed to import external drafts."));
+      setError(
+        getErrorMessage(importError, "Failed to import external drafts."),
+      );
     } finally {
       setImportingDrafts(false);
     }
@@ -875,7 +898,9 @@ export function useAdminPanel() {
       level: course.level || "BEGINNER",
       duration: course.duration || "",
       thumbnailUrl: course.thumbnailUrl || "",
-      outcomes: Array.isArray(course.outcomes) ? course.outcomes.join("\n") : "",
+      outcomes: Array.isArray(course.outcomes)
+        ? course.outcomes.join("\n")
+        : "",
       status: course.status || "DRAFT",
       publishedAt: formatDateTimeLocal(course.publishedAt),
     });
@@ -913,8 +938,7 @@ export function useAdminPanel() {
 
   const blogItems = useMemo(() => sortByLatest(blogs.items), [blogs.items]);
   const latestPublishedBlog = useMemo(
-    () =>
-      blogItems.find((blog) => blog.status === "PUBLISHED") || null,
+    () => blogItems.find((blog) => blog.status === "PUBLISHED") || null,
     [blogItems],
   );
 
