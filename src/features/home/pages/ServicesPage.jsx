@@ -3,13 +3,14 @@ import {
   Award,
   BookOpen,
   Briefcase,
+  CalendarCheck,
   CheckCircle2,
   ChevronRight,
   Clock3,
   FileText,
   GraduationCap,
-  MessageSquare,
   Plane,
+  Send,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { Link } from "react-router-dom";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { services, techCourses } from "../data/services";
 import { getPublishedCourses } from "../services/homeApi";
+import { PaymentButton } from "../ui/PaymentButton";
 
 const serviceIcons = {
   graduation: GraduationCap,
@@ -55,6 +57,250 @@ const lightCtaClassName =
 
 const ghostCtaClassName =
   "inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300";
+
+const bookingStorageKey = "campytech-consultation-bookings";
+const consultationCalendarUrl =
+  import.meta.env.VITE_CONSULTATION_CALENDAR_URL || "";
+const consultationEmail =
+  import.meta.env.VITE_CONSULTATION_EMAIL || "campytechltd@gmail.com";
+
+function formatGoogleCalendarDate(date, time, offsetMinutes = 0) {
+  if (!date) {
+    return "";
+  }
+
+  const dateTime = new Date(`${date}T${time || "09:00"}:00`);
+  dateTime.setMinutes(dateTime.getMinutes() + offsetMinutes);
+
+  return dateTime.toISOString().replace(/[-:]/g, "").replace(".000", "");
+}
+
+function buildBookingMessage(booking) {
+  return [
+    "New CampyTech consultation request",
+    "",
+    `Name: ${booking.name || "Not provided"}`,
+    `Contact: ${booking.contact || "Not provided"}`,
+    `Service: ${booking.service || "General consultation"}`,
+    `Preferred date: ${booking.date || "Not selected"}`,
+    `Preferred time: ${booking.time || "Not selected"}`,
+    "",
+    `Goal: ${booking.goal || "Not provided"}`,
+  ].join("\n");
+}
+
+function persistBookingRequest(booking) {
+  try {
+    const raw = window.localStorage.getItem(bookingStorageKey);
+    const existing = raw ? JSON.parse(raw) : [];
+    const next = [
+      {
+        ...booking,
+        id: globalThis.crypto?.randomUUID?.() || `${Date.now()}`,
+        createdAt: new Date().toISOString(),
+      },
+      ...(Array.isArray(existing) ? existing : []),
+    ].slice(0, 25);
+
+    window.localStorage.setItem(bookingStorageKey, JSON.stringify(next));
+  } catch {
+    // Booking still continues through email/calendar links.
+  }
+}
+
+function ConsultationBookingPanel() {
+  const [booking, setBooking] = useState({
+    name: "",
+    contact: "",
+    service: services[0]?.title || "Admission consultation",
+    date: "",
+    time: "",
+    goal: "",
+  });
+  const [submitted, setSubmitted] = useState(false);
+
+  const bookingMessage = buildBookingMessage(booking);
+  const mailtoHref = `mailto:${consultationEmail}?subject=${encodeURIComponent(
+    `Consultation booking: ${booking.service}`,
+  )}&body=${encodeURIComponent(bookingMessage)}`;
+  const calendarDates =
+    booking.date && booking.time
+      ? `${formatGoogleCalendarDate(booking.date, booking.time)}/${formatGoogleCalendarDate(
+          booking.date,
+          booking.time,
+          30,
+        )}`
+      : "";
+  const googleCalendarHref = calendarDates
+    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+        `CampyTech consultation - ${booking.service}`,
+      )}&dates=${calendarDates}&details=${encodeURIComponent(
+        bookingMessage,
+      )}&location=${encodeURIComponent("Online")}`
+    : "";
+
+  function updateBooking(field, value) {
+    setBooking((current) => ({
+      ...current,
+      [field]: value,
+    }));
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    persistBookingRequest(booking);
+    setSubmitted(true);
+    window.location.href = mailtoHref;
+  }
+
+  return (
+    <section
+      id="consultation-desk"
+      className="rounded-[2rem] bg-[linear-gradient(135deg,_#0891b2_0%,_#1d4ed8_100%)] p-6 text-white shadow-[0_24px_70px_rgba(8,145,178,0.24)] sm:p-8"
+    >
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
+        <CalendarCheck className="h-7 w-7" />
+      </div>
+      <h2 className="mt-5 text-3xl font-black tracking-tight">
+        Book a consultation slot
+      </h2>
+      <p className="mt-3 text-sm leading-7 text-cyan-50 sm:text-base">
+        Choose the support you need, pick a preferred time, and send the request
+        directly to CampyTech for confirmation.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+              Name
+            </span>
+            <input
+              value={booking.name}
+              onChange={(event) => updateBooking("name", event.target.value)}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+              Phone or email
+            </span>
+            <input
+              value={booking.contact}
+              onChange={(event) => updateBooking("contact", event.target.value)}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+            Service
+          </span>
+          <select
+            value={booking.service}
+            onChange={(event) => updateBooking("service", event.target.value)}
+            className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+          >
+            {services.map((service) => (
+              <option key={service.id} value={service.title}>
+                {service.title}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+              Preferred date
+            </span>
+            <input
+              type="date"
+              value={booking.date}
+              onChange={(event) => updateBooking("date", event.target.value)}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+              Preferred time
+            </span>
+            <input
+              type="time"
+              value={booking.time}
+              onChange={(event) => updateBooking("time", event.target.value)}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+            What should we help with?
+          </span>
+          <textarea
+            value={booking.goal}
+            onChange={(event) => updateBooking("goal", event.target.value)}
+            rows={4}
+            className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+          />
+        </label>
+
+        {submitted && (
+          <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white">
+            Request saved on this device. Complete the email draft to confirm
+            it with the team.
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" className={lightCtaClassName}>
+            <span>Send booking request</span>
+            <Send className="h-4 w-4" />
+          </button>
+          <PaymentButton
+            productType="CONSULTATION"
+            title={`Consultation deposit - ${booking.service}`}
+            description={booking.goal}
+            amount={5000}
+            metadata={booking}
+            className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
+          >
+            <span>Pay NGN 5,000 deposit</span>
+            <ChevronRight className="h-4 w-4" />
+          </PaymentButton>
+          {consultationCalendarUrl && (
+            <a
+              href={consultationCalendarUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
+            >
+              <span>Open calendar</span>
+              <ChevronRight className="h-4 w-4" />
+            </a>
+          )}
+          {googleCalendarHref && (
+            <a
+              href={googleCalendarHref}
+              target="_blank"
+              rel="noreferrer"
+              className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
+            >
+              <span>Add to calendar</span>
+              <ChevronRight className="h-4 w-4" />
+            </a>
+          )}
+        </div>
+      </form>
+    </section>
+  );
+}
 
 function formatCoursePrice(course) {
   const amount = Number(course.price);
@@ -342,6 +588,28 @@ export function ServicesPage() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <PaymentButton
+                  productType="COURSE"
+                  productId={course.id}
+                  title={course.title}
+                  description={course.shortDescription}
+                  amount={Number(course.price || 0)}
+                  metadata={{ courseSlug: course.slug, courseLevel: course.level }}
+                  className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-700"
+                >
+                  <span>Pay and enroll</span>
+                  <ArrowRight className="h-4 w-4" />
+                </PaymentButton>
+                <a
+                  href={`mailto:${consultationEmail}?subject=${encodeURIComponent(
+                    `Course enquiry: ${course.title}`,
+                  )}`}
+                  className={`${ghostCtaClassName} border-slate-200 text-slate-700 visited:text-slate-700 hover:bg-white hover:text-slate-950 active:text-slate-950`}
+                >
+                  <span>Ask first</span>
+                </a>
+              </div>
             </article>
           ))}
         </div>
@@ -411,38 +679,7 @@ export function ServicesPage() {
             </ul>
           </section>
 
-          <section
-            id="consultation-desk"
-            className="rounded-[2rem] bg-[linear-gradient(135deg,_#0891b2_0%,_#1d4ed8_100%)] p-6 text-white shadow-[0_24px_70px_rgba(8,145,178,0.24)] sm:p-8"
-          >
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
-              <MessageSquare className="h-7 w-7" />
-            </div>
-            <h2 className="mt-5 text-3xl font-black tracking-tight">
-              Need a more direct conversation?
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-cyan-50 sm:text-base">
-              Book a consultation and let the team point you to the right
-              service, the right documents, and the right next step for school,
-              business, certification, or travel support.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="mailto:hello@campytechgist.com"
-                className={lightCtaClassName}
-              >
-                <span>Send an Inquiry</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
-              <Link
-                to="/"
-                className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
-              >
-                <span>Back to Newsroom</span>
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </section>
+          <ConsultationBookingPanel />
         </div>
       </section>
     </div>

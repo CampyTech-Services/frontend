@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { blogPosts as fallbackPosts } from "../data/blogPosts";
-import { getBlogPostBySlug, getHomepageBlogs } from "../services/homeApi";
+import {
+  getBlogPostBySlug,
+  getHomepageBlogs,
+  recordBlogView,
+} from "../services/homeApi";
 import { normalizeHomePosts } from "../utils/postNormalizer";
 
 function getErrorMessage(error) {
@@ -37,9 +41,24 @@ export function useBlogDetailData(slug) {
 
         setPost(detailPost);
         setRelatedPosts(
-          homepagePosts.filter((item) => item.slug !== detailPost.slug).slice(0, 4),
+          homepagePosts
+            .filter((item) => item.slug !== detailPost.slug)
+            .slice(0, 4),
         );
         setUsingFallbackData(false);
+        recordBlogView(detailPost.slug)
+          .then((viewResult) => {
+            if (!isMounted || !Number.isFinite(Number(viewResult?.views))) {
+              return;
+            }
+
+            setPost((currentPost) =>
+              currentPost?.slug === detailPost.slug
+                ? { ...currentPost, views: Number(viewResult.views) }
+                : currentPost,
+            );
+          })
+          .catch(() => null);
       } catch (detailError) {
         if (!isMounted) {
           return;

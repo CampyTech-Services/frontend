@@ -2,13 +2,16 @@ import { useState } from "react";
 import { BreakingNewsSection } from "../sections/BreakingNewsSection";
 import { EditorialSection } from "../sections/EditorialSection";
 import { SearchAndFilterSection } from "../sections/SearchAndFilterSection";
+import { StudentPlatformSection } from "../sections/StudentPlatformSection";
 import { useBlogFilters } from "../hooks/useBlogFilters";
 import { useHomeFeedData } from "../hooks/useHomeFeedData";
+import { usePagedHomeFeedData } from "../hooks/usePagedHomeFeedData";
 import { useHomeTutorial } from "../hooks/useHomeTutorial";
 import { FeedStatusBanner } from "../ui/FeedStatusBanner";
 import { HomeTutorialOverlay } from "../ui/HomeTutorialOverlay";
 import { NewsSearchModal } from "../ui/NewsSearchModal";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
+import { useStudentPlatformStatus } from "@/shared/hooks/useStudentPlatformStatus";
 import { getNewsletterPreferences } from "@/shared/utils/newsletterPreferences";
 
 export function HomePage() {
@@ -19,6 +22,20 @@ export function HomePage() {
   )[0];
   const { posts, categories, loading, error, usingFallbackData } =
     useHomeFeedData();
+  const { enabled: isStudentPlatformEnabled } = useStudentPlatformStatus();
+  const {
+    posts: pagedFeedPosts,
+    currentPage: feedPage,
+    hasMore: hasMoreFeedPages,
+    hasPreviousPage: hasPreviousFeedPage,
+    totalPages: feedTotalPages,
+    totalStories: feedTotalStories,
+    loadNextPage,
+    loadPreviousPage,
+    loading: feedLoading,
+  } = usePagedHomeFeedData({
+    initialLimit: 10,
+  });
   const {
     showTutorial,
     tutorialStep,
@@ -88,6 +105,10 @@ export function HomePage() {
     openSearchModal();
   }
 
+  const visibleFeedPosts = pagedFeedPosts.filter(
+    (post) => post.id !== featuredPost?.id,
+  );
+
   function handleCategorySearch(categoryId) {
     handleCategoryChange(categoryId);
     openSearchModal();
@@ -125,6 +146,7 @@ export function HomePage() {
         selectedReadTimeOption={selectedReadTimeOption}
         selectedSortOption={selectedSortOption}
         onOpenSearch={openSearchModal}
+        onSearchChange={handleSearchChange}
         onSearchSuggestionSelect={handleSearchSuggestionSelect}
         onClearSearch={clearSearch}
         onClearFilter={clearFilter}
@@ -164,12 +186,19 @@ export function HomePage() {
         onClearFilter={clearFilter}
         onResetFilters={resetFilters}
       />
+      {isStudentPlatformEnabled ? <StudentPlatformSection /> : null}
       <EditorialSection
         featuredPost={featuredPost}
-        posts={listPosts}
+        posts={visibleFeedPosts}
         trendingPosts={trendingPosts}
         categories={feedCategoryOptions}
         onCategoryChange={handleCategorySearch}
+        onNextPage={hasMoreFeedPages ? loadNextPage : undefined}
+        onPreviousPage={hasPreviousFeedPage ? loadPreviousPage : undefined}
+        currentPage={feedPage}
+        totalPages={feedTotalPages}
+        totalStories={feedTotalStories}
+        isPageLoading={feedLoading}
       />
     </>
   );

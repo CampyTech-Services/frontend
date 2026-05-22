@@ -13,6 +13,7 @@ import {
 import { Link } from "react-router-dom";
 import { HighlightedText } from "./HighlightedText";
 import { formatArticleDate, formatViews } from "../utils/formatters";
+import { BlogImage } from "./BlogImage";
 
 const searchSuggestions = [
   "Admission list",
@@ -125,10 +126,11 @@ function SearchResultCard({ post, query, onOpen, featured = false }) {
             featured ? "h-64 lg:h-auto lg:w-[20rem]" : "h-48"
           }`}
         >
-          <img
+          <BlogImage
             src={post.image}
             alt={post.title}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full"
+            imageClassName="transition duration-500 group-hover:scale-105"
             loading="lazy"
             decoding="async"
           />

@@ -32,19 +32,58 @@ function resolveDetailEndpoint(template, slug) {
   return template.endsWith("/") ? `${template}${slug}` : `${template}/${slug}`;
 }
 
-export async function getHomepageBlogs() {
+function extractPaginationMeta(data, requestedPage, requestedLimit, itemCount) {
+  const meta = data?.meta || data?.pagination || data || {};
+  const total = Number(meta.total ?? meta.totalItems ?? meta.count);
+  const page = Number(meta.page ?? requestedPage);
+  const limit = Number(meta.limit ?? meta.perPage ?? requestedLimit);
+  const totalPages = Number(
+    meta.totalPages ?? meta.pages ?? (Number.isFinite(total) && limit > 0
+      ? Math.ceil(total / limit)
+      : 0),
+  );
+  const hasNextPage =
+    typeof meta.hasNextPage === "boolean"
+      ? meta.hasNextPage
+      : Number.isFinite(totalPages) && totalPages > 0
+        ? page < totalPages
+        : itemCount === requestedLimit;
+
+  return {
+    total: Number.isFinite(total) ? total : itemCount,
+    page: Number.isFinite(page) && page > 0 ? page : requestedPage,
+    limit: Number.isFinite(limit) && limit > 0 ? limit : requestedLimit,
+    totalPages:
+      Number.isFinite(totalPages) && totalPages > 0 ? totalPages : undefined,
+    hasNextPage,
+  };
+}
+
+export async function getHomepageBlogsPage(page = 1, limit = 50) {
   let lastError = null;
+  const params = {
+    page,
+    limit,
+    limt: limit,
+  };
 
   for (const endpoint of listEndpointCandidates) {
     try {
-      const response = await apiClient.get(endpoint);
+      const response = await apiClient.get(endpoint, {
+        params,
+      });
       const { found, items } = extractCollectionFromResponse(response.data);
 
       if (!found) {
         continue;
       }
 
-      return normalizeHomePosts(items);
+      const posts = normalizeHomePosts(items);
+
+      return {
+        posts,
+        ...extractPaginationMeta(response.data, page, limit, posts.length),
+      };
     } catch (error) {
       lastError = error;
     }
@@ -53,6 +92,11 @@ export async function getHomepageBlogs() {
   throw (
     lastError ?? new Error("Unable to load homepage blogs from the backend.")
   );
+}
+
+export async function getHomepageBlogs(page = 1, limit = 50) {
+  const result = await getHomepageBlogsPage(page, limit);
+  return result.posts;
 }
 
 export async function searchHomepageBlogs(
@@ -94,6 +138,18 @@ export async function searchHomepageBlogs(
   }
 
   throw lastError ?? new Error("Unable to search blogs from the backend.");
+}
+
+export async function recordBlogView(slug) {
+  if (!slug) {
+    return null;
+  }
+
+  const response = await apiClient.post("/api/blog/view", {
+    slug,
+  });
+
+  return response.data;
 }
 
 export async function getBlogPostBySlug(slug) {

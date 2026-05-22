@@ -47,6 +47,7 @@ export function SearchAndFilterSection({
   selectedReadTimeOption,
   selectedSortOption,
   onOpenSearch,
+  onSearchChange,
   onSearchSuggestionSelect,
   onClearSearch,
   onClearFilter,
@@ -69,17 +70,15 @@ export function SearchAndFilterSection({
               </div>
 
               <h2 className="mt-5 max-w-3xl text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-                Open a dedicated search modal for fast, focused story discovery
+                Search stories quickly without fighting filters
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                Search for admission updates, scholarships, JAMB notices, and
-                campus stories inside a modal with filters and direct links to
-                each full article.
+                Type once and CampyTech searches titles, summaries,
+                categories, sources, and article text already loaded on the
+                page. Open the results modal when you want the full list.
               </p>
 
-              <button
-                type="button"
-                onClick={onOpenSearch}
+              <label
                 className="mt-6 flex w-full items-center gap-3 rounded-[1.6rem] border border-white/80 bg-white/90 px-4 py-4 text-left shadow-[0_18px_50px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:ring-cyan-300"
               >
                 <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-700">
@@ -87,17 +86,35 @@ export function SearchAndFilterSection({
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
-                    Open Search Modal
+                    Search The Newsroom
                   </span>
-                  <p className="mt-1 truncate text-base text-slate-900 sm:text-lg">
-                    {searchTerm ? searchTerm : " "}
-                  </p>
+                  <input
+                    type="search"
+                    value={searchTerm}
+                    onChange={onSearchChange}
+                    placeholder="Search JAMB, scholarships, admission list..."
+                    className="mt-1 w-full border-none bg-transparent p-0 text-base text-slate-900 outline-none placeholder:text-slate-400 sm:text-lg"
+                  />
                 </div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-white">
+                {searchTerm ? (
+                  <button
+                    type="button"
+                    onClick={onClearSearch}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-white"
+                >
                   <span>{isPending ? "Updating" : "Search"}</span>
                   <ArrowUpRight className="h-4 w-4" />
-                </span>
-              </button>
+                </button>
+              </label>
 
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">
@@ -168,11 +185,11 @@ export function SearchAndFilterSection({
                 <span>Filter Preview</span>
               </div>
               <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
-                Manage filters inside the modal and open articles from there
+                Keep the homepage simple, open full results when needed
               </h3>
               <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">
-                The homepage stays clean while search, sorting, and category
-                exploration happen in a focused overlay.
+                Results update locally as you type. The modal is now just the
+                expanded result browser, not a second search system.
               </p>
             </div>
 

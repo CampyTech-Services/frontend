@@ -148,6 +148,23 @@ export async function getAdminCourses(token) {
   return normalizeAdminCollection(response.data);
 }
 
+export async function getStudentPlatformSettings(token) {
+  const response = await apiClient.get(
+    "/admin/student-platform",
+    withToken(token),
+  );
+  return response.data;
+}
+
+export async function updateStudentPlatformSettings(token, payload) {
+  const response = await apiClient.put(
+    "/admin/student-platform",
+    payload,
+    withToken(token),
+  );
+  return response.data;
+}
+
 export async function saveAdminCourse(token, payload, courseId) {
   if (courseId) {
     const response = await apiClient.put(

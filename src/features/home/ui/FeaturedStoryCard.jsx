@@ -5,14 +5,23 @@ import {
   Eye,
   Share2,
 } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { HighlightedText } from "./HighlightedText";
 import { formatArticleDate, formatViews } from "../utils/formatters";
+import { ShareBlogModal } from "./ShareBlogModal";
+import { useSavedBlogs } from "@/shared/hooks/useSavedBlogs";
+import { BlogImage } from "./BlogImage";
 
 export function FeaturedStoryCard({ post, highlightQuery }) {
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const { savedIds, toggleSavedBlog } = useSavedBlogs();
+
   if (!post) {
     return null;
   }
+
+  const isSaved = savedIds.has(post.id);
 
   return (
     <article
@@ -20,10 +29,11 @@ export function FeaturedStoryCard({ post, highlightQuery }) {
       className="group animate-fade-up overflow-hidden rounded-[2rem] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70"
     >
       <div className="relative h-[26rem] overflow-hidden sm:h-[32rem]">
-        <img
+        <BlogImage
           src={post.image}
           alt={post.title}
-          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          className="absolute inset-0 h-full w-full"
+          imageClassName="transition duration-700 group-hover:scale-105"
           decoding="async"
           fetchPriority="high"
         />
@@ -73,6 +83,7 @@ export function FeaturedStoryCard({ post, highlightQuery }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => setIsShareOpen(true)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-cyan-200 hover:text-cyan-700"
               aria-label="Share article"
             >
@@ -80,14 +91,25 @@ export function FeaturedStoryCard({ post, highlightQuery }) {
             </button>
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-cyan-200 hover:text-cyan-700"
+              onClick={() => toggleSavedBlog(post)}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${
+                isSaved
+                  ? "border-cyan-200 bg-cyan-50 text-cyan-700"
+                  : "border-slate-200 text-slate-500 hover:border-cyan-200 hover:text-cyan-700"
+              }`}
               aria-label="Bookmark article"
+              aria-pressed={isSaved}
             >
               <Bookmark className="h-4 w-4" />
             </button>
           </div>
         </div>
       </div>
+      <ShareBlogModal
+        isOpen={isShareOpen}
+        post={post}
+        onClose={() => setIsShareOpen(false)}
+      />
     </article>
   );
 }

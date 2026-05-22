@@ -1,4 +1,4 @@
-import { CalendarDays, Menu, X } from "lucide-react";
+import { Bookmark, CalendarDays, Menu, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "@/assets/logo2.jpeg";
@@ -6,6 +6,8 @@ import {
   primaryNavigationItems,
   utilityLinks,
 } from "@/shared/config/siteNavigation";
+import { useSavedBlogs } from "@/shared/hooks/useSavedBlogs";
+import { useStudentPlatformStatus } from "@/shared/hooks/useStudentPlatformStatus";
 
 const navClassName =
   "text-sm font-semibold text-slate-600 transition hover:text-cyan-700";
@@ -28,6 +30,16 @@ function HeaderNavigationLink({ item, className, onClick }) {
 
 export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { savedCount } = useSavedBlogs();
+  const { enabled: isStudentPlatformEnabled } = useStudentPlatformStatus();
+  const navigationItems = useMemo(
+    () =>
+      primaryNavigationItems.filter(
+        (item) =>
+          item.featureFlag !== "studentPlatform" || isStudentPlatformEnabled,
+      ),
+    [isStudentPlatformEnabled],
+  );
   const todayLabel = useMemo(() => {
     return new Intl.DateTimeFormat("en-US", {
       weekday: "long",
@@ -71,7 +83,7 @@ export function SiteHeader() {
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
-            {primaryNavigationItems.map((item) => (
+            {navigationItems.map((item) => (
               <HeaderNavigationLink
                 key={item.label}
                 item={item}
@@ -85,6 +97,14 @@ export function SiteHeader() {
             >
               Book Consultation
             </a>
+            <Link
+              to="/saved"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:border-cyan-200 hover:text-cyan-700"
+              aria-label="Open saved stories"
+            >
+              <Bookmark className="h-4 w-4" />
+              <span>{savedCount}</span>
+            </Link>
           </nav>
 
           <button
@@ -105,7 +125,7 @@ export function SiteHeader() {
         {isMenuOpen && (
           <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
             <nav className="flex flex-col gap-3">
-              {primaryNavigationItems.map((item) => (
+              {navigationItems.map((item) => (
                 <HeaderNavigationLink
                   key={item.label}
                   item={item}
@@ -121,6 +141,14 @@ export function SiteHeader() {
               >
                 Book Consultation
               </a>
+              <Link
+                to="/saved"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Bookmark className="h-4 w-4" />
+                <span>Saved Stories ({savedCount})</span>
+              </Link>
             </nav>
           </div>
         )}

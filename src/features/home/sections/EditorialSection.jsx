@@ -12,6 +12,12 @@ export function EditorialSection({
   trendingPosts,
   categories,
   onCategoryChange,
+  onNextPage,
+  onPreviousPage,
+  currentPage,
+  totalPages,
+  totalStories,
+  isPageLoading,
 }) {
   const sidebarCategories = categories.filter(
     (category) => category.id !== "all",
@@ -47,6 +53,47 @@ export function EditorialSection({
                     <StoryListItem key={post.id} post={post} index={index} />
                   ))}
                 </div>
+                {onNextPage || onPreviousPage ? (
+                  <div className="mt-10 flex flex-col items-center justify-center gap-3 rounded-[1.5rem] border border-slate-200 bg-white px-5 py-5 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={onPreviousPage}
+                        disabled={!onPreviousPage || isPageLoading}
+                        className="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        Previous page
+                      </button>
+                      <span className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white">
+                        Page {currentPage}
+                        {totalPages ? ` of ${totalPages}` : ""}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onNextPage}
+                        disabled={!onNextPage || isPageLoading}
+                        className="inline-flex items-center justify-center rounded-full border border-cyan-200 bg-cyan-50 px-5 py-3 text-sm font-semibold text-cyan-800 transition hover:border-cyan-300 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        {isPageLoading ? "Loading..." : "Next page"}
+                      </button>
+                    </div>
+                    <p className="text-center text-sm text-slate-500">
+                      {totalStories
+                        ? `${totalStories} published stories available.`
+                        : "Use next and previous to replace this feed with another page."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-10 flex justify-center">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-500"
+                    >
+                      You are all caught up
+                    </button>
+                  </div>
+                )}
               </>
             ) : (
               <EmptyStatePanel

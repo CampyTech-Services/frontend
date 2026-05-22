@@ -1,8 +1,10 @@
+import { useState } from "react";
 import {
   ArrowLeft,
   Bookmark,
   CalendarDays,
   ChevronRight,
+  ExternalLink,
   Eye,
   LoaderCircle,
   Share2,
@@ -12,7 +14,10 @@ import {
 import { Link, useParams } from "react-router-dom";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { useBlogDetailData } from "../hooks/useBlogDetailData";
+import { ShareBlogModal } from "../ui/ShareBlogModal";
+import { useSavedBlogs } from "@/shared/hooks/useSavedBlogs";
 import { BlogArticleContent } from "../ui/BlogArticleContent";
+import { BlogImage } from "../ui/BlogImage";
 import { NewsletterPanel } from "../ui/NewsletterPanel";
 import { RelatedStoriesPanel } from "../ui/RelatedStoriesPanel";
 import { SocialLinksPanel } from "../ui/SocialLinksPanel";
@@ -60,6 +65,9 @@ export function BlogDetailPage() {
   const { slug = "" } = useParams();
   const { post, relatedPosts, loading, error, usingFallbackData } =
     useBlogDetailData(slug);
+  const { savedIds, toggleSavedBlog } = useSavedBlogs();
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const isSaved = post ? savedIds.has(post.id) : false;
 
   useDocumentTitle(
     post ? `${post.title} | CampyTech Gist` : "Story | CampyTech Gist",
@@ -137,6 +145,7 @@ export function BlogDetailPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
+                  onClick={() => setIsShareOpen(true)}
                   className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-100"
                 >
                   <Share2 className="h-4 w-4" />
@@ -144,19 +153,26 @@ export function BlogDetailPage() {
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+                  onClick={() => post && toggleSavedBlog(post)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition ${
+                    isSaved
+                      ? "border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
+                      : "border-white/20 bg-white/10 text-white hover:bg-white/15"
+                  }`}
+                  aria-pressed={isSaved}
                 >
                   <Bookmark className="h-4 w-4" />
-                  <span>Save for Later</span>
+                  <span>{isSaved ? "Saved" : "Save for Later"}</span>
                 </button>
               </div>
             </div>
 
             <div className="relative min-h-[18rem] sm:min-h-[24rem] xl:min-h-full">
-              <img
+              <BlogImage
                 src={post.image}
                 alt={post.title}
-                className="h-full w-full object-cover"
+                fit="contain"
+                className="absolute inset-0 h-full w-full"
                 fetchPriority="high"
                 decoding="async"
               />
@@ -166,7 +182,7 @@ export function BlogDetailPage() {
         </section>
 
         <section className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_24rem]">
-          <article className="rounded-[2rem] bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-8 lg:p-10">
+          <article className="rounded-[2rem] bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-8">
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-500">
               <span>Home</span>
               <ChevronRight className="h-4 w-4" />
@@ -179,37 +195,76 @@ export function BlogDetailPage() {
               <BlogArticleContent blocks={post.contentBlocks} />
             </div>
 
-            <div className="mt-10 rounded-[1.75rem] border border-slate-200 bg-slate-50 p-6">
+            <div className="mt-8 rounded-[1.5rem] border border-cyan-100 bg-cyan-50 p-5 sm:p-6">
               <p className="text-sm font-black uppercase tracking-[0.2em] text-cyan-700">
                 Need Help Next?
               </p>
-              <h2 className="mt-3 text-2xl font-black text-slate-950">
-                Turn information into action
+              <h2 className="mt-3 text-2xl font-black text-slate-950 sm:text-3xl">
+                Book an admission or scholarship consultation
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                After reading the update, students can return to the homepage,
-                explore related stories, or use CampyTech Gist for guidance on
-                applications and scholarship planning.
+                If this update affects your next move, pick a consultation slot
+                and let CampyTech help you turn it into a clear application
+                plan.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
-                  to="/"
-                  className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-5 py-3 text-sm font-semibold text-cyan-800 transition hover:border-cyan-300 hover:bg-cyan-100"
+                  to="/services#consultation-desk"
+                  className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-700"
                 >
-                  <span>Explore more stories</span>
+                  <span>Book consultation</span>
                   <ChevronRight className="h-4 w-4" />
                 </Link>
-                <a
-                  href="#top"
+                <Link
+                  to="/saved"
                   className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
                 >
-                  <span>Back to top</span>
-                </a>
+                  <span>View saved stories</span>
+                </Link>
               </div>
             </div>
           </article>
 
           <aside className="space-y-6 xl:sticky xl:top-[112px] xl:self-start">
+            {(post.sourceUrl || post.sourceName) && (
+              <section className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70">
+                <p className="text-sm font-black uppercase tracking-[0.2em] text-cyan-700">
+                  Source Lead
+                </p>
+                <h2 className="mt-3 text-xl font-black text-slate-950">
+                  Follow the original opportunity
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-slate-600">
+                  This story was imported from{" "}
+                  <span className="font-semibold text-slate-900">
+                    {post.sourceName || "an external source"}
+                  </span>
+                  . Use the source link for official application details, then
+                  book CampyTech support if you need help applying.
+                </p>
+                <div className="mt-5 flex flex-col gap-3">
+                  {post.sourceUrl && (
+                    <a
+                      href={post.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-700"
+                    >
+                      <span>Open source</span>
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  )}
+                  <Link
+                    to="/services#consultation-desk"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-5 py-3 text-sm font-semibold text-cyan-800 transition hover:bg-cyan-100"
+                  >
+                    <span>Get application help</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </section>
+            )}
+
             <section className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70">
               <p className="text-sm font-black uppercase tracking-[0.2em] text-cyan-700">
                 Story Snapshot
@@ -254,6 +309,11 @@ export function BlogDetailPage() {
           </aside>
         </section>
       </div>
+      <ShareBlogModal
+        isOpen={isShareOpen}
+        post={post}
+        onClose={() => setIsShareOpen(false)}
+      />
     </div>
   );
 }

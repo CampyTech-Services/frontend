@@ -3,7 +3,7 @@ export const socialLinks = [
     id: "facebook",
     label: "Facebook",
     iconClassName: "text-blue-600",
-    url: "https://www.facebook.com/profile.php?id=61587808991917",
+    url: "https://www.facebook.com/share/1HuCJZyHjJ",
     surfaceClassName:
       "border-blue-100 bg-[linear-gradient(180deg,_#eff6ff_0%,_#ffffff_100%)] hover:border-blue-200 hover:bg-blue-50",
   },

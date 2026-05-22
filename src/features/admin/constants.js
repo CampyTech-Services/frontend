@@ -32,6 +32,7 @@ export const ADMIN_VIEWS = {
   IMPORTER: "importer",
   FEEDBACK: "feedback",
   COURSES: "courses",
+  STUDENT_PLATFORM: "student-platform",
 };
 
 export const EMPTY_LOGIN_FORM = {

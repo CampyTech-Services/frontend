@@ -1,5 +1,6 @@
 export { HomePage } from "./pages/HomePage";
 export { BlogDetailPage } from "./pages/BlogDetailPage";
+export { SavedStoriesPage } from "./pages/SavedStoriesPage";
 export { NotFoundPage } from "./pages/NotFoundPage";
 export { ServicesPage } from "./pages/ServicesPage";
 export { AboutPage } from "./pages/AboutPage";

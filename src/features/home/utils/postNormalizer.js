@@ -158,6 +158,8 @@ function normalizePost(post, index) {
     readTimeMinutes: getReadTimeMinutes(contentText, post.readTimeMinutes),
     views: getViews(post),
     image: post.featuredImage || post.image || getFallbackImage(index),
+    sourceUrl: post.sourceUrl || "",
+    sourceName: post.sourceName || "",
     featured: Boolean(post.featured) || index === 0,
     breaking: Boolean(post.breaking) || index < 2,
     contentBlocks,

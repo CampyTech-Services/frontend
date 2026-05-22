@@ -30,6 +30,7 @@ import {
   getFeedbackSummary,
   getFinanceEntries,
   getFinanceSummary,
+  getStudentPlatformSettings,
   importCampusInfoDrafts,
   isAdminImageUploadConfigured,
   loginAdmin,
@@ -42,6 +43,7 @@ import {
   updateAdminUser,
   updateAdminUserStatus,
   updateAdminUserVerification,
+  updateStudentPlatformSettings,
   uploadAdminImage,
 } from "../services/adminApi";
 import {
@@ -99,6 +101,7 @@ export function useAdminPanel() {
   );
   const [feedbackSummary, setFeedbackSummary] = useState(null);
   const [courses, setCourses] = useState(createEmptyCollectionState);
+  const [studentPlatformSettings, setStudentPlatformSettings] = useState(null);
   const [editingBlog, setEditingBlog] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
   const [editingTag, setEditingTag] = useState(null);
@@ -208,13 +211,21 @@ export function useAdminPanel() {
 
     try {
       const adminForPermissions = adminOverride;
-      const [blogData, categoryData, tagData, feedbackData, feedbackStats] =
+      const [
+        blogData,
+        categoryData,
+        tagData,
+        feedbackData,
+        feedbackStats,
+        studentPlatformData,
+      ] =
         await Promise.all([
           getAdminBlogs(tokenOverride),
           getAdminCategories(tokenOverride),
           getAdminTags(tokenOverride),
           getFeedbackItems(tokenOverride),
           getFeedbackSummary(tokenOverride),
+          getStudentPlatformSettings(tokenOverride),
         ]);
 
       setBlogs(blogData);
@@ -222,6 +233,7 @@ export function useAdminPanel() {
       setTags(tagData);
       setFeedbackItems(feedbackData);
       setFeedbackSummary(feedbackStats);
+      setStudentPlatformSettings(studentPlatformData);
 
       if (adminForPermissions?.role === "SUPER_ADMIN") {
         const [teamData, financeData, summaryData, courseData] =
@@ -307,6 +319,7 @@ export function useAdminPanel() {
     setFeedbackItems(createEmptyCollectionState());
     setFeedbackSummary(null);
     setCourses(createEmptyCollectionState());
+    setStudentPlatformSettings(null);
     setEditingBlog(null);
     setEditingCategory(null);
     setEditingTag(null);
@@ -936,6 +949,38 @@ export function useAdminPanel() {
     setEditingCourse(null);
   }
 
+  async function handleToggleStudentPlatform(isEnabled) {
+    if (!isSuperAdmin) {
+      setError("Only a super admin can open or close the Student OS.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const updatedSettings = await updateStudentPlatformSettings(authToken, {
+        isEnabled,
+      });
+      setStudentPlatformSettings(updatedSettings);
+      setSuccess(
+        isEnabled
+          ? "Student OS is now open to public users."
+          : "Student OS is now closed to public users.",
+      );
+    } catch (studentPlatformError) {
+      setError(
+        getErrorMessage(
+          studentPlatformError,
+          "Failed to update Student OS launch status.",
+        ),
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const blogItems = useMemo(() => sortByLatest(blogs.items), [blogs.items]);
   const latestPublishedBlog = useMemo(
     () => blogItems.find((blog) => blog.status === "PUBLISHED") || null,
@@ -1004,6 +1049,7 @@ export function useAdminPanel() {
     feedbackItems,
     feedbackSummary,
     courses,
+    studentPlatformSettings,
     editingBlog,
     editingCategory,
     editingTag,
@@ -1058,6 +1104,7 @@ export function useAdminPanel() {
     handleSaveCourse,
     handleEditCourse,
     handleDeleteCourse,
+    handleToggleStudentPlatform,
     openCreateView,
     resetForm,
     resetCategoryForm,

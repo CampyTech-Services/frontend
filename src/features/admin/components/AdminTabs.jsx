@@ -5,6 +5,7 @@ import {
   FolderOpen,
   Lightbulb,
   PenSquare,
+  Rocket,
   Tags,
   Users,
   WalletCards,
@@ -26,6 +27,7 @@ export function AdminTabs({
   onOpenImporter,
   onOpenFeedback,
   onOpenCourses,
+  onOpenStudentPlatform,
 }) {
   const tabs = [
     {
@@ -69,6 +71,13 @@ export function AdminTabs({
       : []),
     ...(isSuperAdmin
       ? [
+          {
+            id: ADMIN_VIEWS.STUDENT_PLATFORM,
+            label: "Student OS",
+            helper: "Launch switch",
+            icon: Rocket,
+            onClick: onOpenStudentPlatform,
+          },
           {
             id: ADMIN_VIEWS.TEAM,
             label: "Team",

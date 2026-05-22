@@ -1,6 +1,7 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatArticleDate } from "../utils/formatters";
+import { BlogImage } from "./BlogImage";
 
 export function RelatedStoriesPanel({ posts }) {
   if (!posts.length) {
@@ -18,10 +19,10 @@ export function RelatedStoriesPanel({ posts }) {
             className="group block rounded-2xl border border-slate-200 p-4 transition hover:border-cyan-200 hover:bg-slate-50"
           >
             <div className="flex gap-4">
-              <img
+              <BlogImage
                 src={post.image}
                 alt={post.title}
-                className="h-20 w-20 rounded-2xl object-cover"
+                className="h-20 w-20 shrink-0 rounded-2xl"
                 loading="lazy"
                 decoding="async"
               />

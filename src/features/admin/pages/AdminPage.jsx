@@ -16,6 +16,7 @@ import { FeedbackPanel } from "../components/FeedbackPanel";
 import { FinancePanel } from "../components/FinancePanel";
 import { NoticeBanner } from "../components/NoticeBanner";
 import { StatsGrid } from "../components/StatsGrid";
+import { StudentPlatformPanel } from "../components/StudentPlatformPanel";
 import { TagsPanel } from "../components/TagsPanel";
 import { TeamManagementPanel } from "../components/TeamManagementPanel";
 import { useAdminPanel } from "../hooks/useAdminPanel";
@@ -61,6 +62,7 @@ export function AdminPage() {
     feedbackItems,
     feedbackSummary,
     courses,
+    studentPlatformSettings,
     editingBlog,
     editingCategory,
     editingTag,
@@ -115,6 +117,7 @@ export function AdminPage() {
     handleSaveCourse,
     handleEditCourse,
     handleDeleteCourse,
+    handleToggleStudentPlatform,
     openCreateView,
     resetForm,
     resetCategoryForm,
@@ -208,6 +211,9 @@ export function AdminPage() {
                 setCurrentView(ADMIN_VIEWS.COURSES);
                 resetCourseForm();
               }}
+              onOpenStudentPlatform={() =>
+                setCurrentView(ADMIN_VIEWS.STUDENT_PLATFORM)
+              }
             />
 
             {isLoggedIn && !canManageBlogs ? (
@@ -334,6 +340,16 @@ export function AdminPage() {
                 onRoleChange={handleUpdateTeamRole}
                 onApprovalChange={handleToggleTeamApproval}
                 onStatusChange={handleToggleTeamStatus}
+              />
+            ) : null}
+
+            {currentView === ADMIN_VIEWS.STUDENT_PLATFORM && isSuperAdmin ? (
+              <StudentPlatformPanel
+                settings={studentPlatformSettings}
+                loading={loading || dashboardLoading}
+                isSuperAdmin={isSuperAdmin}
+                onToggle={handleToggleStudentPlatform}
+                onRefresh={refreshDashboard}
               />
             ) : null}
 
