@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { services, techCourses } from "../data/services";
 import { getPublishedCourses } from "../services/homeApi";
+import { bookPublicConsultation } from "../services/studentPortalApi";
 import { PaymentButton } from "../ui/PaymentButton";
 
 const serviceIcons = {
@@ -111,33 +112,16 @@ function persistBookingRequest(booking) {
 function ConsultationBookingPanel() {
   const [booking, setBooking] = useState({
     name: "",
-    contact: "",
-    service: services[0]?.title || "Admission consultation",
-    date: "",
-    time: "",
-    goal: "",
+    phone: "",
+    address: "",
+    email: "",
+    courseSchool: "",
+    waecResults: "",
+    jambScore: "",
   });
   const [submitted, setSubmitted] = useState(false);
-
-  const bookingMessage = buildBookingMessage(booking);
-  const mailtoHref = `mailto:${consultationEmail}?subject=${encodeURIComponent(
-    `Consultation booking: ${booking.service}`,
-  )}&body=${encodeURIComponent(bookingMessage)}`;
-  const calendarDates =
-    booking.date && booking.time
-      ? `${formatGoogleCalendarDate(booking.date, booking.time)}/${formatGoogleCalendarDate(
-          booking.date,
-          booking.time,
-          30,
-        )}`
-      : "";
-  const googleCalendarHref = calendarDates
-    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-        `CampyTech consultation - ${booking.service}`,
-      )}&dates=${calendarDates}&details=${encodeURIComponent(
-        bookingMessage,
-      )}&location=${encodeURIComponent("Online")}`
-    : "";
+  const [bookingError, setBookingError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function updateBooking(field, value) {
     setBooking((current) => ({
@@ -146,11 +130,27 @@ function ConsultationBookingPanel() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    persistBookingRequest(booking);
-    setSubmitted(true);
-    window.location.href = mailtoHref;
+    setSubmitting(true);
+    setBookingError("");
+
+    try {
+      await bookPublicConsultation({
+        ...booking,
+        jambScore: booking.jambScore || undefined,
+      });
+      persistBookingRequest(booking);
+      setSubmitted(true);
+    } catch (error) {
+      setBookingError(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to send booking request right now.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -165,8 +165,8 @@ function ConsultationBookingPanel() {
         Book a consultation slot
       </h2>
       <p className="mt-3 text-sm leading-7 text-cyan-50 sm:text-base">
-        Choose the support you need, pick a preferred time, and send the request
-        directly to CampyTech for confirmation.
+        Send the exact details CampyTech needs to follow up on admission or
+        scholarship support.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -184,11 +184,23 @@ function ConsultationBookingPanel() {
           </label>
           <label className="block">
             <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
-              Phone or email
+              Phone number
             </span>
             <input
-              value={booking.contact}
-              onChange={(event) => updateBooking("contact", event.target.value)}
+              value={booking.phone}
+              onChange={(event) => updateBooking("phone", event.target.value)}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+              Email
+            </span>
+            <input
+              type="email"
+              value={booking.email}
+              onChange={(event) => updateBooking("email", event.target.value)}
               required
               className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
             />
@@ -197,43 +209,41 @@ function ConsultationBookingPanel() {
 
         <label className="block">
           <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
-            Service
+            Address
           </span>
-          <select
-            value={booking.service}
-            onChange={(event) => updateBooking("service", event.target.value)}
+          <textarea
+            value={booking.address}
+            onChange={(event) => updateBooking("address", event.target.value)}
+            rows={3}
+            required
             className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
-          >
-            {services.map((service) => (
-              <option key={service.id} value={service.title}>
-                {service.title}
-              </option>
-            ))}
-          </select>
+          />
         </label>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
-              Preferred date
+              Course and school
             </span>
             <input
-              type="date"
-              value={booking.date}
-              onChange={(event) => updateBooking("date", event.target.value)}
+              value={booking.courseSchool}
+              onChange={(event) =>
+                updateBooking("courseSchool", event.target.value)
+              }
               required
               className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
             />
           </label>
           <label className="block">
             <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
-              Preferred time
+              JAMB score
             </span>
             <input
-              type="time"
-              value={booking.time}
-              onChange={(event) => updateBooking("time", event.target.value)}
-              required
+              type="number"
+              value={booking.jambScore}
+              onChange={(event) =>
+                updateBooking("jambScore", event.target.value)
+              }
               className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
             />
           </label>
@@ -241,32 +251,40 @@ function ConsultationBookingPanel() {
 
         <label className="block">
           <span className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
-            What should we help with?
+            WAEC results
           </span>
           <textarea
-            value={booking.goal}
-            onChange={(event) => updateBooking("goal", event.target.value)}
+            value={booking.waecResults}
+            onChange={(event) =>
+              updateBooking("waecResults", event.target.value)
+            }
             rows={4}
+            required
             className="mt-2 w-full rounded-2xl border border-white/15 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:ring-2 focus:ring-cyan-200"
           />
         </label>
 
         {submitted && (
           <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white">
-            Request saved on this device. Complete the email draft to confirm
-            it with the team.
+            Request received. CampyTech can now follow up with your admission
+            details.
+          </div>
+        )}
+        {bookingError && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+            {bookingError}
           </div>
         )}
 
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className={lightCtaClassName}>
-            <span>Send booking request</span>
+          <button type="submit" disabled={submitting} className={lightCtaClassName}>
+            <span>{submitting ? "Sending..." : "Send booking request"}</span>
             <Send className="h-4 w-4" />
           </button>
           <PaymentButton
             productType="CONSULTATION"
-            title={`Consultation deposit - ${booking.service}`}
-            description={booking.goal}
+            title="Consultation deposit"
+            description={booking.courseSchool}
             amount={5000}
             metadata={booking}
             className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
@@ -282,17 +300,6 @@ function ConsultationBookingPanel() {
               className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
             >
               <span>Open calendar</span>
-              <ChevronRight className="h-4 w-4" />
-            </a>
-          )}
-          {googleCalendarHref && (
-            <a
-              href={googleCalendarHref}
-              target="_blank"
-              rel="noreferrer"
-              className={`${ghostCtaClassName} border-white/20 bg-white/10 text-white visited:text-white hover:bg-white/15 hover:text-white active:text-white`}
-            >
-              <span>Add to calendar</span>
               <ChevronRight className="h-4 w-4" />
             </a>
           )}
@@ -379,10 +386,7 @@ function ServiceCard({ service }) {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href="#consultation-desk"
-            className={darkCtaClassName}
-          >
+          <a href="#consultation-desk" className={darkCtaClassName}>
             <span>Book This Service</span>
             <ArrowRight className="h-4 w-4" />
           </a>
@@ -532,7 +536,7 @@ export function ServicesPage() {
         </div>
       </section>
 
-      <section
+      {/* <section
         id="tech-courses"
         className="mx-auto mt-10 max-w-7xl rounded-[2rem] bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-8"
       >
@@ -595,7 +599,10 @@ export function ServicesPage() {
                   title={course.title}
                   description={course.shortDescription}
                   amount={Number(course.price || 0)}
-                  metadata={{ courseSlug: course.slug, courseLevel: course.level }}
+                  metadata={{
+                    courseSlug: course.slug,
+                    courseLevel: course.level,
+                  }}
                   className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-700"
                 >
                   <span>Pay and enroll</span>
@@ -613,7 +620,7 @@ export function ServicesPage() {
             </article>
           ))}
         </div>
-      </section>
+      </section> */}
 
       <section className="mx-auto mt-10 max-w-7xl grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <div className="rounded-[2rem] bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-8">

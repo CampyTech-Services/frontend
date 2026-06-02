@@ -7,16 +7,23 @@ export const utilityLinks = [
 export const primaryNavigationItems = [
   { label: "Home", to: "/" },
   { label: "News", href: "/#latest-stories" },
-  { label: "Admission", href: "/#browse-categories" },
-  { label: "Scholarships", href: "/#browse-categories" },
   {
     label: "Opportunities",
     href: "/#student-platform",
     featureFlag: "studentPlatform",
   },
-  { label: "JAMB", href: "/#browse-categories" },
+  {
+    label: "Student Portal",
+    to: "/student-portal",
+    featureFlag: "studentPlatform",
+  },
+  {
+    label: "Marketplace",
+    href: "/student-portal#marketplace",
+    featureFlag: "studentPlatform",
+  },
+  { label: "Scholarships", href: "/#browse-categories" },
   { label: "Services", to: "/services" },
-  { label: "Courses", href: "/services#tech-courses" },
 ];
 
 export const footerColumns = [

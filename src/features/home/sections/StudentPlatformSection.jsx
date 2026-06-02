@@ -147,15 +147,15 @@ export function StudentPlatformSection() {
             <p className="text-sm font-black uppercase tracking-[0.24em] text-cyan-700">
               Student Operating System
             </p>
-            <h2 className="mt-3 max-w-4xl text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
-              A practical profile, opportunity, and income layer for Nigerian
-              students
+            <h2 className="mt-3 max-w-4xl text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+              Student profiles, admission tracking, opportunities, and income
+              tools in one place
             </h2>
           </div>
           <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-            This is the first market-ready version: students get matched,
-            admission leads convert into paid reports, sellers list resources,
-            and brands can sponsor targeted opportunities.
+            Create a student account to track admission processing, submit
+            marketplace resources, enroll in courses, and receive updates that
+            match your school and course.
           </p>
         </div>
 

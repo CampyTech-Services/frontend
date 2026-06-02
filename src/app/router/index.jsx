@@ -7,9 +7,11 @@ import {
   ContactPage,
   HomePage,
   NotFoundPage,
+  PaymentReturnPage,
   PrivacyPolicyPage,
   SavedStoriesPage,
   ServicesPage,
+  StudentPortalPage,
   TermsPage,
 } from "@/features/home";
 
@@ -55,8 +57,16 @@ export const router = createBrowserRouter([
         element: <ServicesPage />,
       },
       {
+        path: "student-portal",
+        element: <StudentPortalPage />,
+      },
+      {
         path: "*",
         element: <NotFoundPage />,
+      },
+      {
+        path: "payment",
+        element: <PaymentReturnPage />,
       },
     ],
   },

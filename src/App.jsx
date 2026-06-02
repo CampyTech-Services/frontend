@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { SiteFooter } from "@/shared/layout/SiteFooter";
 import { SiteHeader } from "@/shared/layout/SiteHeader";
+import { FeedbackNudge } from "@/features/home/ui/FeedbackNudge";
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
         <Outlet />
       </main>
       <SiteFooter />
+      <FeedbackNudge />
     </div>
   );
 }

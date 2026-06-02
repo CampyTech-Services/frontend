@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BreakingNewsSection } from "../sections/BreakingNewsSection";
 import { EditorialSection } from "../sections/EditorialSection";
+import { HomeFeatureShowcase } from "../sections/HomeFeatureShowcase";
+import { PersonalizedNewsSection } from "../sections/PersonalizedNewsSection";
 import { SearchAndFilterSection } from "../sections/SearchAndFilterSection";
 import { StudentPlatformSection } from "../sections/StudentPlatformSection";
 import { useBlogFilters } from "../hooks/useBlogFilters";
@@ -13,10 +15,18 @@ import { NewsSearchModal } from "../ui/NewsSearchModal";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { useStudentPlatformStatus } from "@/shared/hooks/useStudentPlatformStatus";
 import { getNewsletterPreferences } from "@/shared/utils/newsletterPreferences";
+import {
+  getStudentProfile,
+  getStudentToken,
+} from "../services/studentPortalApi";
+import { searchHomepageBlogs } from "../services/homeApi";
 
 export function HomePage() {
   useDocumentTitle("CampyTech Gist | Education News and Opportunities");
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [studentProfile, setStudentProfile] = useState(null);
+  const [personalizedPosts, setPersonalizedPosts] = useState([]);
+  const [personalizedLoading, setPersonalizedLoading] = useState(false);
   const savedNewsletterPreferences = useState(() =>
     getNewsletterPreferences(),
   )[0];
@@ -48,6 +58,61 @@ export function HomePage() {
   } = useHomeTutorial({
     ready: !loading,
   });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadPersonalizedNews() {
+      if (!getStudentToken()) {
+        return;
+      }
+
+      try {
+        const profile = await getStudentProfile();
+        if (!isMounted) return;
+        setStudentProfile(profile);
+
+        const query = [
+          profile.schoolName,
+          profile.course,
+          "scholarship",
+          "opportunity",
+          "admission",
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        if (!query.trim()) {
+          return;
+        }
+
+        setPersonalizedLoading(true);
+        const matchedPosts = await searchHomepageBlogs({
+          query,
+          page: 1,
+          limit: 6,
+        });
+
+        if (isMounted) {
+          setPersonalizedPosts(matchedPosts);
+        }
+      } catch {
+        if (isMounted) {
+          setPersonalizedPosts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setPersonalizedLoading(false);
+        }
+      }
+    }
+
+    loadPersonalizedNews();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const {
     searchTerm,
@@ -116,6 +181,9 @@ export function HomePage() {
 
   return (
     <>
+      <HomeFeatureShowcase
+        isStudentPlatformEnabled={isStudentPlatformEnabled}
+      />
       <BreakingNewsSection posts={breakingPosts} />
       <FeedStatusBanner
         loading={loading}
@@ -187,6 +255,11 @@ export function HomePage() {
         onResetFilters={resetFilters}
       />
       {isStudentPlatformEnabled ? <StudentPlatformSection /> : null}
+      <PersonalizedNewsSection
+        profile={studentProfile}
+        posts={personalizedPosts}
+        loading={personalizedLoading}
+      />
       <EditorialSection
         featuredPost={featuredPost}
         posts={visibleFeedPosts}

@@ -82,7 +82,7 @@ export function BlogDetailPage() {
   }
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <div className="px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col gap-4">
           <Link
@@ -104,9 +104,9 @@ export function BlogDetailPage() {
           )}
         </div>
 
-        <section className="overflow-hidden rounded-[2.5rem] bg-[linear-gradient(140deg,_#082f49_0%,_#0f172a_38%,_#1d4ed8_100%)] text-white shadow-[0_30px_100px_rgba(15,23,42,0.24)]">
-          <div className="grid gap-0 xl:grid-cols-[1.05fr_0.95fr]">
-            <div className="p-8 sm:p-10 lg:p-12">
+        <section className="overflow-hidden rounded-[1.5rem] bg-slate-950 text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
+          <div className="grid gap-0 xl:grid-cols-[0.9fr_1.1fr]">
+            <div className="p-6 sm:p-8 lg:p-10">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-cyan-500/20 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-cyan-100">
                   {post.categoryLabel || post.category}
@@ -118,15 +118,15 @@ export function BlogDetailPage() {
                 )}
               </div>
 
-              <h1 className="mt-6 max-w-3xl text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-5 max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl lg:text-[2.6rem]">
                 {post.title}
               </h1>
 
-              <p className="mt-6 max-w-3xl text-base leading-8 text-slate-200 sm:text-lg">
+              <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">
                 {post.excerpt}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-5 text-sm font-medium text-slate-200">
+              <div className="mt-6 flex flex-wrap items-center gap-4 text-sm font-medium text-slate-200">
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays className="h-4 w-4" />
                   <span>{formatArticleDate(post.publishedAt)}</span>
@@ -142,7 +142,7 @@ export function BlogDetailPage() {
                 <span>{post.readTimeMinutes} min read</span>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setIsShareOpen(true)}
@@ -167,7 +167,7 @@ export function BlogDetailPage() {
               </div>
             </div>
 
-            <div className="relative min-h-[18rem] sm:min-h-[24rem] xl:min-h-full">
+            <div className="relative min-h-[18rem] sm:min-h-[24rem] xl:min-h-[32rem]">
               <BlogImage
                 src={post.image}
                 alt={post.title}
@@ -181,8 +181,8 @@ export function BlogDetailPage() {
           </div>
         </section>
 
-        <section className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_24rem]">
-          <article className="rounded-[2rem] bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-8">
+        <section className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1.55fr)_23rem]">
+          <article className="bg-white px-1 sm:px-4">
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-500">
               <span>Home</span>
               <ChevronRight className="h-4 w-4" />
@@ -226,7 +226,7 @@ export function BlogDetailPage() {
           </article>
 
           <aside className="space-y-6 xl:sticky xl:top-[112px] xl:self-start">
-            {(post.sourceUrl || post.sourceName) && (
+            {/* {(post.sourceUrl || post.sourceName) && (
               <section className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70">
                 <p className="text-sm font-black uppercase tracking-[0.2em] text-cyan-700">
                   Source Lead
@@ -263,7 +263,7 @@ export function BlogDetailPage() {
                   </Link>
                 </div>
               </section>
-            )}
+            )} */}
 
             <section className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70">
               <p className="text-sm font-black uppercase tracking-[0.2em] text-cyan-700">

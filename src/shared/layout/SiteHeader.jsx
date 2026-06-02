@@ -82,7 +82,7 @@ export function SiteHeader() {
             />
           </Link>
 
-          <nav className="hidden items-center gap-8 lg:flex">
+          <nav className="hidden items-center gap-5 lg:flex">
             {navigationItems.map((item) => (
               <HeaderNavigationLink
                 key={item.label}
@@ -93,9 +93,9 @@ export function SiteHeader() {
             <a
               href="/services#consultation-desk"
               data-tutorial-id="consultation"
-              className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-600"
+              className="rounded-full bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-600"
             >
-              Book Consultation
+              Consult
             </a>
             <Link
               to="/saved"

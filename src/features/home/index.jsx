@@ -3,6 +3,8 @@ export { BlogDetailPage } from "./pages/BlogDetailPage";
 export { SavedStoriesPage } from "./pages/SavedStoriesPage";
 export { NotFoundPage } from "./pages/NotFoundPage";
 export { ServicesPage } from "./pages/ServicesPage";
+export { PaymentReturnPage } from "./pages/PaymentReturnPage";
+export { StudentPortalPage } from "./pages/StudentPortalPage";
 export { AboutPage } from "./pages/AboutPage";
 export { ContactPage } from "./pages/ContactPage";
 export { AdvertisePage } from "./pages/AdvertisePage";
