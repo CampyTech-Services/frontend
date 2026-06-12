@@ -47,13 +47,15 @@ export function FeaturedStoryCard({ post, highlightQuery }) {
           </span>
         </div>
         <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-          <h2 className="max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl">
-            <HighlightedText
-              text={post.title}
-              query={highlightQuery}
-              markClassName="bg-amber-300/85 text-slate-950"
-            />
-          </h2>
+          <Link to={`/blog/${post.slug}`}>
+            <h2 className="max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl">
+              <HighlightedText
+                text={post.title}
+                query={highlightQuery}
+                markClassName="bg-amber-300/85 text-slate-950"
+              />
+            </h2>
+          </Link>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-sm font-medium text-white/85">
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="h-4 w-4" />
