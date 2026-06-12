@@ -1,9 +1,4 @@
-import {
-  useDeferredValue,
-  useMemo,
-  useState,
-  useTransition,
-} from "react";
+import { useDeferredValue, useMemo, useState, useTransition } from "react";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -420,8 +415,7 @@ export function useBlogFilters({
     selectedSortOption,
     resultCount: filteredPosts.length,
     hasActiveFilters: hasRefinedView,
-    isPending:
-      isPending || normalizedSearchTerm !== deferredSearchTerm,
+    isPending: isPending || normalizedSearchTerm !== deferredSearchTerm,
     handleCategoryChange: (categoryId) =>
       updateWithTransition(setSelectedCategory, categoryId),
     handlePeriodChange: (periodId) =>
