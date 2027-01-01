@@ -1,7 +1,7 @@
 import { Bookmark, CalendarDays, Menu, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import logo from "@/assets/logo2.jpeg";
+import logo from "@/assets/campytech.jpeg";
 import {
   primaryNavigationItems,
   utilityLinks,
